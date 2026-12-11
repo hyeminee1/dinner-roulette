@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>오늘 저녁 뭐 먹지?</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: #493d42;
+      background: #fff8ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, #ffe7c8 0 5px, transparent 6px),
+        radial-gradient(circle at 88% 24%, #f8d7e8 0 7px, transparent 8px),
+        radial-gradient(circle at 17% 82%, #d9e9ff 0 6px, transparent 7px),
+        radial-gradient(circle at 83% 78%, #d9f0d7 0 5px, transparent 6px),
+        #fff8ef;
+    }
+
+    main {
+      width: min(100%, 520px);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #df8c76;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    h1 {
+      margin: 0;
+      color: #493d42;
+      font-size: clamp(2rem, 8vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: -0.07em;
+    }
+
+    .subtitle {
+      margin: 12px 0 28px;
+      color: #887b7b;
+      font-size: 1rem;
+    }
+
+    .wheel-area {
+      position: relative;
+      container-type: inline-size;
+      width: min(84vw, 390px);
+      aspect-ratio: 1;
+      margin: 0 auto 28px;
+      padding: 12px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 14px 35px #7958491c, 0 3px 8px #79584912;
+    }
+
+    .pointer {
+      position: absolute;
+      z-index: 3;
+      top: -3px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-right: 17px solid transparent;
+      border-bottom: 0;
+      border-left: 17px solid transparent;
+      border-top: 34px solid #ef806b;
+      filter: drop-shadow(0 3px 2px #8f514044);
+    }
+
+    .wheel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: 5px solid #fff;
+      border-radius: 50%;
+      background: conic-gradient(
+        from -30deg,
+        #ffd8cb 0deg 60deg,
+        #ffe8a9 60deg 120deg,
+        #d9eecb 120deg 180deg,
+        #cce9f1 180deg 240deg,
+        #ded8f7 240deg 300deg,
+        #f7d5e5 300deg 360deg
+      );
+      transition: transform 5s cubic-bezier(.12, .72, .12, 1);
+      will-change: transform;
+    }
+
+    .menu-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      width: 92px;
+      color: #51454a;
+      font-size: clamp(0.82rem, 3.4vw, 0.98rem);
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      text-shadow: 0 1px 0 #ffffff9c;
+      transform:
+        translate(-50%, -50%)
+        rotate(var(--angle))
+        translateY(calc(-1 * var(--radius)))
+        rotate(calc(-1 * var(--angle)));
+      user-select: none;
+    }
+
+    .hub {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 5px solid #fff;
+      border-radius: 50%;
+      background: #f28d76;
+      box-shadow: 0 2px 6px #79584930;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-size: 1.25rem;
+    }
+
+    .spin-button {
+      min-width: 190px;
+      min-height: 58px;
+      padding: 14px 30px;
+      border: 0;
+      border-radius: 999px;
+      background: #ef806b;
+      box-shadow: 0 6px 0 #d86d5a, 0 10px 20px #d86d5a25;
+      color: #fff;
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+
+    .spin-button:hover:not(:disabled) {
+      background: #e87561;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #d86d5a, 0 12px 22px #d86d5a2c;
+    }
+
+    .spin-button:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #d86d5a;
+    }
+
+    .spin-button:focus-visible {
+      outline: 3px solid #493d42;
+      outline-offset: 5px;
+    }
+
+    .spin-button:disabled {
+      cursor: wait;
+      opacity: 0.8;
+    }
+
+    .result {
+      min-height: 2.2em;
+      margin: 26px 0 0;
+      color: #493d42;
+      font-size: clamp(1.35rem, 5vw, 1.8rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .result.is-winner {
+      animation: pop-in 380ms ease-out both;
+    }
+
+    .hint {
+      margin: 14px 0 0;
+      color: #a39591;
+      font-size: 0.85rem;
+    }
+
+    @keyframes pop-in {
+      0% { opacity: 0; transform: scale(0.82); }
+      75% { opacity: 1; transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 380px) {
+      .wheel-area { width: min(88vw, 350px); padding: 9px; }
+      .menu-label { width: 78px; }
+      .hub { width: 46px; height: 46px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">오늘의 저녁 메뉴를 골라볼까요?</p>
+    <h1>오늘 저녁 뭐 먹지?</h1>
+    <p class="subtitle">고민은 룰렛에게 맡겨봐요 ✨</p>
+
+    <section class="wheel-area" aria-label="저녁 메뉴 룰렛">
+      <span class="pointer" aria-hidden="true"></span>
+      <div class="wheel" id="wheel" role="img" aria-label="피자, 치킨, 마라탕, 탕수육, 햄버거, 샌드위치 룰렛">
+        <span class="menu-label" style="--angle: 0deg; --radius: 31cqi">피자 🍕</span>
+        <span class="menu-label" style="--angle: 60deg; --radius: 31cqi">치킨 🍗</span>
+        <span class="menu-label" style="--angle: 120deg; --radius: 31cqi">마라탕 🌶️</span>
+        <span class="menu-label" style="--angle: 180deg; --radius: 31cqi">탕수육 🥡</span>
+        <span class="menu-label" style="--angle: 240deg; --radius: 31cqi">햄버거 🍔</span>
+        <span class="menu-label" style="--angle: 300deg; --radius: 31cqi">샌드위치 🥪</span>
+        <span class="hub" aria-hidden="true">🍽️</span>
+      </div>
+    </section>
+
+    <button class="spin-button" id="spin-button" type="button">룰렛 돌리기</button>
+    <p class="result" id="result" aria-live="polite">오늘의 메뉴를 뽑아보세요!</p>
+    <p class="hint">마음에 안 들면 한 번 더 돌려도 좋아요 😊</p>
+  </main>
+
+  <script>
+    const menus = ["피자 🍕", "치킨 🍗", "마라탕 🌶️", "탕수육 🥡", "햄버거 🍔", "샌드위치 🥪"];
+    const wheel = document.querySelector("#wheel");
+    const spinButton = document.querySelector("#spin-button");
+    const result = document.querySelector("#result");
+    const spinDuration = 5000;
+    let rotation = 0;
+
+    spinButton.addEventListener("click", () => {
+      if (spinButton.disabled) return;
+
+      const winnerIndex = Math.floor(Math.random() * menus.length);
+      const currentAngle = ((rotation % 360) + 360) % 360;
+      const targetAngle = (360 - winnerIndex * 60) % 360;
+      const adjustment = (targetAngle - currentAngle + 360) % 360;
+      rotation += 360 * 6 + adjustment;
+
+      spinButton.disabled = true;
+      result.classList.remove("is-winner");
+      result.textContent = "두근두근… 어떤 메뉴가 나올까요?";
+      wheel.style.transform = `rotate(${rotation}deg)`;
+
+      window.setTimeout(() => {
+        result.textContent = `오늘 저녁은 ${menus[winnerIndex]}!`;
+        result.classList.add("is-winner");
+        spinButton.disabled = false;
+      }, spinDuration);
+    });
+  </script>
+</body>
+</html>
